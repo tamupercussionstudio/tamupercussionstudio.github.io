@@ -29,6 +29,8 @@
     .yearRow { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 16px; align-items: stretch; padding: 14px 0; border-top: 1px solid rgba(49, 17, 17, .15); }
     .yearLabel { font-family: "Roboto Bold", sans-serif; font-size: 1.8rem; align-self: center; }
     .slot { min-height: 1px; }
+    .semHeader { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 16px; padding: 0 0 8px; }
+    .semHeader div { font-family: "Roboto Bold", sans-serif; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; padding-left: 10px; }
 
     .card { display: flex; gap: 14px; align-items: center; height: 100%; background: #fff; border-radius: 14px; padding: 10px;
       box-shadow: 0 2px 10px rgba(49, 17, 17, .12); text-decoration: none; color: inherit; }
@@ -59,6 +61,7 @@
 
     @media (max-width: 800px) {
       .yearRow { grid-template-columns: 1fr; gap: 10px; }
+      .semHeader { display: none; }   /* cards stack here, and each card names its semester */
       .yearLabel { font-size: 1.5rem; }
       .card .thumb { flex-basis: 120px; }
     }
@@ -230,7 +233,9 @@
           '<div class="slot">' + (keep(fa) ? cardHTML(fa) : "") + "</div>" +
           '<div class="slot">' + (keep(sp) ? cardHTML(sp) : "") + "</div></div>";
       }).join("");
-      document.getElementById("timeline").innerHTML = html || '<p class="loadError">Nothing to show.</p>';
+      // Column headings over the Fall / Spring columns (hidden on narrow screens by CSS)
+      var header = '<div class="semHeader" aria-hidden="true"><div></div><div>Fall</div><div>Spring</div></div>';
+      document.getElementById("timeline").innerHTML = html ? header + html : '<p class="loadError">Nothing to show.</p>';
     }
 
     function renderStats(shows) {
