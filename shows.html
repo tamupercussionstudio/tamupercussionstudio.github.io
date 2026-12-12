@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percussion Studio Show Archives</title>
+  <meta name="description" content="Every Texas A&M Percussion Studio show since 1999, with videos, and the gaps we're still trying to fill." />
+  <link rel="icon" href="assets/webIcon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="text/javascript" src="js/scripts.js" defer></script>
+  <style>
+    /* Page-specific styles. Everything else comes from css/style.css. */
+    :root { --maroon: #311111; --cream: rgb(255, 242, 215); --red: #FF3333; --muted: #8a7a6a; }
+    #historyWrapper { width: 100%; padding: 2vh 0 4vh; font-family: "Roboto", sans-serif; color: var(--maroon); }
+    #historyWrapper .titleRow h1 { white-space: nowrap; margin-right: 20px; }   /* keep "Show Archives" on one line; the bar shrinks instead */
+    .historyIntro { max-width: 900px; margin: 0 auto 28px; padding: 0 20px; font-size: 1.15rem; line-height: 1.6; text-align: center; }
+    .historyIntro a { color: var(--red); font-family: "Roboto Bold", sans-serif; }
+
+    .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0 auto 18px; padding: 0 20px; }
+    .stat { background: var(--maroon); color: #fff; border-radius: 999px; padding: 8px 18px; font-size: 1rem; }
+    .stat b { font-family: "Roboto Bold", sans-serif; font-size: 1.2rem; margin-right: 6px; }
+    .stat.missing { background: #fff; color: var(--maroon); border: 2px dashed var(--maroon); }
+
+    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 30px; padding: 0 20px; }
+    .filters button { font: inherit; font-family: "Roboto", sans-serif; background: transparent; color: var(--maroon);
+      border: 2px solid var(--maroon); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+    .filters button.active { background: var(--maroon); color: #fff; }
+
+    .timeline { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .yearRow { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 16px; align-items: stretch; padding: 14px 0; border-top: 1px solid rgba(49, 17, 17, .15); }
+    .yearLabel { font-family: "Roboto Bold", sans-serif; font-size: 1.8rem; align-self: center; }
+    .slot { min-height: 1px; }
+    .semHeader { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 16px; padding: 0 0 8px; }
+    .semHeader div { font-family: "Roboto Bold", sans-serif; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; padding-left: 10px; }
+
+    .card { display: flex; gap: 14px; align-items: center; height: 100%; background: #fff; border-radius: 14px; padding: 10px;
+      box-shadow: 0 2px 10px rgba(49, 17, 17, .12); text-decoration: none; color: inherit; }
+    .card .thumb { flex: 0 0 160px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--maroon);
+      display: flex; align-items: center; justify-content: center; color: var(--cream); font-size: 2.2rem; position: relative; }
+    .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card .thumb .badge { position: absolute; right: 6px; bottom: 6px; background: rgba(0, 0, 0, .75); color: #fff;
+      font-size: .72rem; letter-spacing: .04em; padding: 2px 7px; border-radius: 4px; font-family: "Roboto Bold", sans-serif; }
+    .card .info { min-width: 0; }
+    .card .sem { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .card .title { font-family: "Roboto Bold", sans-serif; font-size: 1.1rem; line-height: 1.25; margin: 2px 0 6px; }
+    .card .action { font-size: .95rem; color: var(--red); font-family: "Roboto Bold", sans-serif; }
+    .card .note { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+    .card.video { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+    .card.video:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(49, 17, 17, .22); }
+    .card.video.nameless { cursor: default; }
+    .card.video.nameless:hover { transform: none; box-shadow: 0 2px 10px rgba(49, 17, 17, .12); }
+    .card.nameless .title { color: var(--muted); font-style: italic; font-family: "Roboto", sans-serif; }
+    .card.nameless a.action { display: block; text-decoration: none; }
+    .card.nameless a.action:hover { text-decoration: underline; }
+    .card.nameless a.ask { margin-top: 2px; font-size: .9rem; }
+
+    .card.noVideo, .card.unknown { background: rgba(255, 255, 255, .55); box-shadow: none; border: 2px dashed rgba(49, 17, 17, .35); }
+    .card.noVideo .thumb, .card.unknown .thumb { background: rgba(49, 17, 17, .08); color: rgba(49, 17, 17, .45); }
+    .card.unknown .title { color: var(--muted); font-style: italic; font-family: "Roboto", sans-serif; }
+    .card.none { background: transparent; box-shadow: none; border: 1px solid rgba(49, 17, 17, .15); }
+    .card.none .thumb { background: transparent; color: rgba(49, 17, 17, .3); }
+    .card.none .title { color: var(--muted); font-family: "Roboto", sans-serif; }
+    .card.none .reason { font-size: .95rem; color: var(--maroon); }
+
+    .helpBox { max-width: 900px; margin: 40px auto 0; padding: 24px 28px; background: var(--maroon); color: #fff; border-radius: 30px; text-align: center; line-height: 1.6; font-size: 1.1rem; }
+    .helpBox a { color: var(--cream); font-family: "Roboto Bold", sans-serif; }
+    .loadError { text-align: center; color: var(--red); padding: 40px 20px; }
+
+
+    @media (max-width: 800px) {
+      .yearRow { grid-template-columns: 1fr; gap: 10px; }
+      #historyWrapper .titleRow h1 { white-space: normal; }
+      .semHeader { display: none; }   /* cards stack here, and each card names its semester */
+      .slot.fall { order: -1; }       /* stacked: Fall above Spring, so the list reads newest first */
+      .yearLabel { order: -2; }
+      .yearLabel { font-size: 1.5rem; }
+      .card .thumb { flex-basis: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="navHeader">
+    <div class="navContainer">
+      <div class="navLogo">
+        <a href="index.html"><img src="assets/logo.png" alt="Percussion Studio Logo" /></a>
+      </div>
+      <button class="navToggle" aria-label="Toggle navigation">&#9776;</button>
+      <ul class="navMenu">
+        <li class="navItem"><a href="index.html">About</a></li>
+        <li class="navItem"><a href="index.html#join">Join</a></li>
+        <li class="navItem"><a href="index.html#watch">Watch</a></li>
+        <li class="navItem"><a href="shows.html">Show Archives</a></li>
+        <li class="navItem"><a href="https://drive.google.com/drive/u/2/folders/0AKGXTc2eigXKUk9PVA">Members</a></li>
+        <li class="navItem"><a href="donate.html">Donate</a></li>
+        <li class="navItem"><a href="alumni.html">Alumni</a></li>
+        <li class="navItem"><a href="bookus.html">Book Us</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main style="padding-top: 100px;">
+    <section class="section parallax bg2">
+      <div id="historyWrapper">
+        <div class="titleRow">
+          <h1>Show Archives</h1>
+          <div class="bar"></div>
+        </div>
+
+        <p class="historyIntro">
+          Nearly every semester since 1999, Percussion Studio has put on an original show. Here is every show we know of,
+          with video where we have it. Some semesters are still a mystery: if you have a recording, a program,
+          or just remember the show's name, <a id="helpLinkTop" href="#">let us know</a>!
+        </p>
+
+        <div class="stats" id="stats"></div>
+        <div class="filters" id="filters">
+          <button data-filter="all" class="active">All semesters</button>
+          <button data-filter="video">Watch</button>
+          <button data-filter="gaps">Help fill the gaps</button>
+        </div>
+
+        <div class="timeline" id="timeline"><p class="loadError" id="loading">Loading shows&hellip;</p></div>
+
+        <div class="helpBox">
+          <p>
+            <b>Help us complete the archive!</b><br />
+            Do you have a DVD, VHS tape or video file of a Percussion Studio show, a program or poster,
+            or know the name of a show we're missing?
+            Email <a id="helpEmail" href="#"></a> and a former perc stud will get back to you.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div id="copyright">
+        <h3>&copy; <span id="year"></span> Percussion Studio</h3>
+      </div>
+      <div class="socialBubbles">
+        <div id="facebook"><a href="https://www.facebook.com/PercussionStudio/"><img src="assets/f_logo_RGB-Blue_1024.png" alt="Facebook" /></a></div>
+        <div id="instagram"><a href="https://www.instagram.com/tamupercussionstudio/"><img src="assets/Instagram_AppIcon_Aug2017.png" alt="Instagram" /></a></div>
+        <div id="twitter"><a href="https://twitter.com/tamupercstud"><img src="assets/Twitter_Social_Icon_Circle_Color.png" alt="Twitter" /></a></div>
+      </div>
+    </footer>
+  </main>
+
+
+  <script>
+    // ---- Settings -----------------------------------------------------------
+    // All show data lives in data/shows.csv (edit it in Excel / Google Sheets / any text editor).
+    // Columns: year, semester (Spring|Fall), date (YYYY-MM-DD, e.g. 2017-12-09; optional),
+    //          title, youtube (any YouTube video or playlist link), status, notes
+    //   youtube: for a show posted as a playlist (one video per piece), paste the playlist link.
+    //           A bare playlist link (playlist?list=...) gets a plain placeholder picture; to show a
+    //           thumbnail, open the first video in the playlist and copy that link instead
+    //           (watch?v=...&list=...). Either way the card plays the whole playlist.
+    //   status: leave blank normally. "canceled" = a show was planned but didn't happen;
+    //           "no show" = no show that semester. For either, put the reason in notes (e.g. "COVID-19");
+    //           the card shows it, and the semester isn't counted as a gap.
+    var DATA_URL = "data/shows.csv";
+    var CONTACT_EMAIL = "percussionstudioalumni@gmail.com";
+
+    // ---- CSV parsing (handles quoted fields with commas/newlines) -----------
+    function parseCSV(text) {
+      var rows = [], row = [], field = "", inQuotes = false;
+      text = text.replace(/^﻿/, "");
+      for (var i = 0; i < text.length; i++) {
+        var c = text[i];
+        if (inQuotes) {
+          if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQuotes = false; }
+          else field += c;
+        } else if (c === '"') inQuotes = true;
+        else if (c === ",") { row.push(field); field = ""; }
+        else if (c === "\n" || c === "\r") {
+          if (c === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); field = ""; rows.push(row); row = [];
+        } else field += c;
+      }
+      if (field !== "" || row.length) { row.push(field); rows.push(row); }
+      var head = rows.shift().map(function (h) { return h.trim().toLowerCase(); });
+      return rows.filter(function (r) { return r.some(function (v) { return v.trim() !== ""; }); })
+        .map(function (r) { var o = {}; head.forEach(function (h, k) { o[h] = (r[k] || "").trim(); }); return o; });
+    }
+
+    function youtubeId(url) {
+      var m = (url || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(url || "") ? url : "");
+    }
+
+    function playlistId(url) {
+      var m = (url || "").match(/[?&]list=([A-Za-z0-9_-]+)/);
+      return m ? m[1] : "";
+    }
+
+    function watchURL(show) {           // a playlist plays from its first video (or show.id) to the end
+      if (show.list) return show.id ? "https://www.youtube.com/watch?v=" + show.id + "&list=" + show.list
+                                    : "https://www.youtube.com/playlist?list=" + show.list;
+      return "https://www.youtube.com/watch?v=" + show.id;
+    }
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+    function mailto(subject) {
+      return "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(subject);
+    }
+
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function prettyDate(d) {            // "2017-12-09" -> "Dec 9, 2017"; anything else is shown as typed
+      var m = (d || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      return m ? MONTHS[+m[2] - 1] + " " + (+m[3]) + ", " + m[1] : d;
+    }
+
+    function kindOf(show) {
+      if (/^(no[ -]?show|cancell?ed)$/i.test(show.status)) return "none";
+      if (show.id || show.list) return "video";
+      if (show.title) return "noVideo";
+      return "unknown";
+    }
+
+    function cardHTML(show) {
+      var label = show.semester + " " + show.year, kind = show.kind;
+      var semLine = show.date ? show.semester + " &ndash; " + esc(prettyDate(show.date)) : esc(label);
+      var note = show.notes ? '<div class="note">' + esc(show.notes) + "</div>" : "";
+      if (kind === "video") {
+        var img = show.id ? '<img loading="lazy" src="https://i.ytimg.com/vi/' + esc(show.id) + '/mqdefault.jpg" alt="">' : "&#9654;";
+        var badge = show.list ? '<span class="badge">&#9776; Playlist</span>' : "";
+        var watchText = show.list ? "Watch the playlist on YouTube" : "Watch on YouTube";
+        if (!show.title) {              // video, but we don't know the show's name: watch link + ask for the name
+          var link = '<a href="' + esc(watchURL(show)) + '" target="_blank" rel="noopener"';
+          return '<div class="card video nameless">' + link + ' class="thumb" aria-label="Watch ' + esc(label) +
+            (show.list ? " (playlist)" : "") + ' on YouTube">' + img + badge + '</a>' +
+            '<div class="info"><div class="sem">' + semLine + '</div><div class="title">Show name unknown</div>' +
+            link + ' class="action">&#9654; ' + watchText + '</a>' +
+            '<a class="action ask" href="' + mailto("Show archives: " + label + " – show name") + '">Know this show\'s name? Let us know</a>' +
+            note + "</div></div>";
+        }
+        return '<a class="card video" href="' + esc(watchURL(show)) + '" target="_blank" rel="noopener" ' +
+          'aria-label="Watch ' + esc(label + (show.title ? " – " + show.title : "")) + (show.list ? " (playlist)" : "") + ' on YouTube">' +
+          '<div class="thumb">' + img + badge + '</div>' +
+          '<div class="info"><div class="sem">' + semLine + '</div><div class="title">' + esc(show.title || "Title unknown") + '</div>' +
+          '<div class="action">&#9654; ' + watchText + '</div>' + note + "</div></a>";
+      }
+      if (kind === "none") {
+        var canceled = /^cancell?ed$/i.test(show.status);
+        var head = canceled ? (show.title ? esc(show.title) + " (canceled)" : "Show canceled") : "No show this semester";
+        var reason = show.notes ? '<div class="reason">' + esc(show.notes) + "</div>" : "";
+        return '<div class="card none"><div class="thumb">' + (canceled ? "&#10005;" : "&ndash;") + '</div><div class="info"><div class="sem">' + semLine +
+          '</div><div class="title">' + head + "</div>" + reason + "</div></div>";
+      }
+      var title = kind === "noVideo" ? esc(show.title) : "Show name unknown";
+      var ask = kind === "noVideo" ? "Have a recording? Let us know" : "Know this show? Let us know";
+      return '<div class="card ' + kind + '"><div class="thumb">?</div><div class="info"><div class="sem">' + semLine +
+        '</div><div class="title">' + title + '</div><a class="action" href="' + mailto("Show archives: " + label + (show.title ? " – " + show.title : "")) + '">' +
+        ask + "</a>" + note + "</div></div>";
+    }
+
+    function render(shows, filter) {
+      var years = {};
+      shows.forEach(function (s) { (years[s.year] = years[s.year] || {})[s.semester.toLowerCase()] = s; });
+      var keep = function (s) {
+        if (!s) return false;
+        if (filter === "video") return s.kind === "video";
+        if (filter === "gaps") return s.kind === "noVideo" || s.kind === "unknown" || (s.kind === "video" && !s.title);
+        return true;
+      };
+      // Newest year first (the CSV stays oldest-first: add new shows at the bottom)
+      var html = Object.keys(years).sort().reverse().map(function (y) {
+        var sp = years[y].spring, fa = years[y].fall;
+        if (!keep(sp) && !keep(fa)) return "";
+        return '<div class="yearRow"><div class="yearLabel">' + esc(y) + "</div>" +
+          '<div class="slot spring">' + (keep(sp) ? cardHTML(sp) : "") + "</div>" +
+          '<div class="slot fall">' + (keep(fa) ? cardHTML(fa) : "") + "</div></div>";
+      }).join("");
+      // Column headings over the Fall / Spring columns (hidden on narrow screens by CSS)
+      var header = '<div class="semHeader" aria-hidden="true"><div></div><div>Spring</div><div>Fall</div></div>';
+      document.getElementById("timeline").innerHTML = html ? header + html : '<p class="loadError">Nothing to show.</p>';
+    }
+
+    function renderStats(shows) {
+      var n = function (k) { return shows.filter(function (s) { return s.kind === k; }).length; };
+      var held = shows.filter(function (s) { return s.kind !== "none"; }).length;
+      document.getElementById("stats").innerHTML =
+        '<div class="stat"><b>' + held + "</b>semesters</div>" +
+        '<div class="stat"><b>' + n("video") + "</b>on video</div>" +
+        '<div class="stat missing"><b>' + n("noVideo") + "</b>missing video</div>" +
+        '<div class="stat missing"><b>' + shows.filter(function (s) { return s.kind !== "none" && !s.title; }).length +
+        "</b>unknown shows</div>";             // includes shows we have video of but no name for
+    }
+
+
+    // ---- Startup ------------------------------------------------------------
+    document.getElementById("year").textContent = new Date().getFullYear();
+    var em = document.getElementById("helpEmail");
+    em.textContent = CONTACT_EMAIL; em.href = mailto("Percussion Studio show archives");
+    document.getElementById("helpLinkTop").href = mailto("Percussion Studio show archives");
+    document.addEventListener("DOMContentLoaded", function () {
+      var nav = document.getElementById("navHeader");
+      if (nav) { nav.style.visibility = "visible"; nav.style.opacity = "1"; }
+    });
+
+    fetch(DATA_URL, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (text) {
+        var shows = parseCSV(text).filter(function (s) { return s.year && s.semester; }).map(function (s) {
+          s.id = youtubeId(s.youtube); s.list = playlistId(s.youtube); s.kind = kindOf(s); return s;
+        });
+        renderStats(shows);
+        render(shows, "all");
+        document.getElementById("filters").addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) { x.classList.toggle("active", x === b); });
+          render(shows, b.dataset.filter);
+        });
+      })
+      .catch(function (err) {
+        document.getElementById("timeline").innerHTML =
+          '<p class="loadError">Couldn\'t load the show list (' + esc(err.message) + "). If you opened this file directly, run it from a web server.</p>";
+      });
+  </script>
+</body>
+</html>
