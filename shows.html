@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Percussion Studio Show History</title>
+  <title>Percussion Studio Show Archives</title>
   <meta name="description" content="Every Texas A&M Percussion Studio show since 1999, with videos, and the gaps we're still trying to fill." />
   <link rel="icon" href="assets/webIcon.png" />
   <link rel="stylesheet" href="css/style.css" />
@@ -62,6 +62,8 @@
     @media (max-width: 800px) {
       .yearRow { grid-template-columns: 1fr; gap: 10px; }
       .semHeader { display: none; }   /* cards stack here, and each card names its semester */
+      .slot.fall { order: -1; }       /* stacked: Fall above Spring, so the list reads newest first */
+      .yearLabel { order: -2; }
       .yearLabel { font-size: 1.5rem; }
       .card .thumb { flex-basis: 120px; }
     }
@@ -78,7 +80,7 @@
         <li class="navItem"><a href="index.html">About</a></li>
         <li class="navItem"><a href="index.html#join">Join</a></li>
         <li class="navItem"><a href="index.html#watch">Watch</a></li>
-        <li class="navItem"><a href="shows.html">Show History</a></li>
+        <li class="navItem"><a href="shows.html">Show Archives</a></li>
         <li class="navItem"><a href="https://drive.google.com/drive/u/2/folders/0AKGXTc2eigXKUk9PVA">Members</a></li>
         <li class="navItem"><a href="donate.html">Donate</a></li>
         <li class="navItem"><a href="alumni.html">Alumni</a></li>
@@ -91,7 +93,7 @@
     <section class="section parallax bg2">
       <div id="historyWrapper">
         <div class="titleRow">
-          <h1>Show History</h1>
+          <h1>Show Archives</h1>
           <div class="bar"></div>
         </div>
 
@@ -212,7 +214,7 @@
       var title = kind === "noVideo" ? esc(show.title) : "Show name unknown";
       var ask = kind === "noVideo" ? "Have a recording? Let us know" : "Know this show? Let us know";
       return '<div class="card ' + kind + '"><div class="thumb">?</div><div class="info"><div class="sem">' + semLine +
-        '</div><div class="title">' + title + '</div><a class="action" href="' + mailto("Show history: " + label + (show.title ? " – " + show.title : "")) + '">' +
+        '</div><div class="title">' + title + '</div><a class="action" href="' + mailto("Show archives: " + label + (show.title ? " – " + show.title : "")) + '">' +
         ask + "</a>" + note + "</div></div>";
     }
 
@@ -230,11 +232,11 @@
         var sp = years[y].spring, fa = years[y].fall;
         if (!keep(sp) && !keep(fa)) return "";
         return '<div class="yearRow"><div class="yearLabel">' + esc(y) + "</div>" +
-          '<div class="slot">' + (keep(fa) ? cardHTML(fa) : "") + "</div>" +
-          '<div class="slot">' + (keep(sp) ? cardHTML(sp) : "") + "</div></div>";
+          '<div class="slot spring">' + (keep(sp) ? cardHTML(sp) : "") + "</div>" +
+          '<div class="slot fall">' + (keep(fa) ? cardHTML(fa) : "") + "</div></div>";
       }).join("");
       // Column headings over the Fall / Spring columns (hidden on narrow screens by CSS)
-      var header = '<div class="semHeader" aria-hidden="true"><div></div><div>Fall</div><div>Spring</div></div>';
+      var header = '<div class="semHeader" aria-hidden="true"><div></div><div>Spring</div><div>Fall</div></div>';
       document.getElementById("timeline").innerHTML = html ? header + html : '<p class="loadError">Nothing to show.</p>';
     }
 
@@ -252,8 +254,8 @@
     // ---- Startup ------------------------------------------------------------
     document.getElementById("year").textContent = new Date().getFullYear();
     var em = document.getElementById("helpEmail");
-    em.textContent = CONTACT_EMAIL; em.href = mailto("Percussion Studio show history");
-    document.getElementById("helpLinkTop").href = mailto("Percussion Studio show history");
+    em.textContent = CONTACT_EMAIL; em.href = mailto("Percussion Studio show archives");
+    document.getElementById("helpLinkTop").href = mailto("Percussion Studio show archives");
     document.addEventListener("DOMContentLoaded", function () {
       var nav = document.getElementById("navHeader");
       if (nav) { nav.style.visibility = "visible"; nav.style.opacity = "1"; }
